@@ -30,16 +30,12 @@ Design stage: spec
      — describing what this repo has produced and recorded evidence for, never
      what it is aiming at. One token; not a range, not a hedge, not prose. -->
 
-**Just opened, specification phase.** Nothing is designed yet, nothing has been
-taped out, and nothing has been measured.
+**Bring-up.** The pinned RTL, its cocotb regression and a powered SG13G2 place-and-route flow are in the repo. The [2026-12-30 run record](verification/runs/2026-12-30/README.md) covers the RTL regressions at widths 4, 6, 8 and 16, and a routed `WIDTH = 16` layout with gate-level LVS (signals and power) and connectivity ERC. It assumes a 10 ns clock that is not yet ratified. Nothing has been taped out or measured in silicon.
 
-**What does not exist yet:** no pinned RTL import, no cocotb run record, no synthesized netlist, no SG13G2 PDN/place-and-route recipe, and no GDS.
+**Not done yet, and what it waits on:**
 
-**Not being built yet, and what it waits on:**
-
-- **Pinned RTL reuse.** The RTL comes from [`sky130-modexp`](https://github.com/2AMLogic/sky130-modexp) by pinned commit (just as [`gf180-modexp`](https://github.com/2AMLogic/gf180-modexp) consumes it), rather than writing a second modular-exponentiation core.
-- **SG13G2 power-grid and standard-cell flow.** `flow/` has no starter `request-par.json` on SG13G2 until tap/endcap cells and `Metal1`–`TopMetal2` PDN strap geometry are established from existing SG13G2 digital blocks (issue #2).
-- **Multi-corner STA and post-layout signoff.** Waits for issue #1 target clock ratification and issue #2 flow bring-up.
+- **Signoff clock and target specification.** Issue #1 owns their ratification.
+- **Post-route signoff.** DRC, equivalence to the pinned RTL, gate-level replay, multi-corner STA and the recorded post-layout area are tracked in issue #3, which waits for issue #1.
 
 ## Built agent-native
 
