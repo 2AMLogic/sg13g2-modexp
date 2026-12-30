@@ -69,12 +69,11 @@ The clock tiers are proposed targets pending the reviews and ratification in
 | Physical signoff | DRC clean, gate-level LVS match for signals and power, one connected island per supply and zero missing ties in ERC. | — |
 | Core area | Measure the first DRC-clean, LVS-matched 16-bit routed core in µm² and use that baseline to propose an upper bound. | — |
 
-Issue #1 takes this target spec through review. A separate EE reviewer and a
-separate market reviewer, neither the author of the PR or of the design, read centrally pinned
-instructions and record their reviews against the PR's current head; the
-operator then ratifies, and the `2am/ratification` status turns green. The
-review instructions are not stored in this repo, and a new push to the PR
-starts the reviews over.
+[Issue #1](https://github.com/2AMLogic/sg13g2-modexp/issues/1) requires independent
+EE and market reviews, operator approval and a successful `2am/ratification`
+status on the same PR head. Loom retired that status. Keep the ratifying PR on
+`loom:operator` hold while any of this evidence is missing.
+[DR-0001](spec/decision-records/DR-0001-target-spec.md#ratification) describes how to verify and release the hold.
 
 ## Repo layout
 

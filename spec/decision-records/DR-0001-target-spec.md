@@ -1,7 +1,7 @@
 # DR-0001 — SG13G2 operating point and area baseline
 
-Status: proposed. This record and the [target specification](../target-spec.md) are ratified on
-merge after the reviews and operator sign-off below.
+Status: RATIFIED on merge of the head accepted under [Ratification](#ratification).
+Until then, this record and the [target specification](../target-spec.md) are proposed.
 
 ## Decisions
 
@@ -25,7 +25,22 @@ merge after the reviews and operator sign-off below.
 
 ## Ratification
 
-Two distinct reviewers, neither an author of the PR nor of the design, record the EE and
-market reviews under the centrally pinned instructions. Each review names the current PR
-head SHA. The operator ratifies that same head and `2am/ratification` must succeed on it
-before merge. A new push requires fresh reviews and operator ratification on the new head.
+[Issue #1](https://github.com/2AMLogic/sg13g2-modexp/issues/1) requires the following evidence on the ratifying PR, all for the same full head SHA.
+
+1. Two distinct reviewers, neither an author of the PR nor of the design, follow the centrally
+   pinned EE and market instructions. Verify that `loom-daemon ratification-lane status 4`
+   reports that SHA, links both reviews and reports `GATE: PASS`.
+2. After both reviews pass, the operator records approval of that SHA on the PR.
+3. Verify that the trusted publisher's latest `2am/ratification` commit status on that SHA is
+   `success`.
+
+Loom's [ratification gate](../../.loom/docs/ratification-lane.md#the-gate) releases its
+review hold when both keys pass and gives the operator 24 hours after merge to veto.
+The `2am/ratification` publisher was retired on 2026-12-25.
+
+Keep [the operator hold](../../.loom/docs/label-state-machine.md#routing-to-a-human-10001-11795)
+on PR #4 until the operator verifies all three items. The merge script refuses a PR labeled
+`loom:operator` even with Judge approval. A missing status keeps the PR open.
+After release and Judge approval, pin the merge to the verified SHA with
+`./.loom/scripts/merge-pr.sh 4 --expected-head <sha>`. Restore the hold before any further
+push and repeat the reviews, operator approval and status check for the new head.
