@@ -25,12 +25,15 @@ designed and verified by AI agents — a **digital** block.
   whose classification is unclear gets both. The reviewers must be distinct,
   and neither may have authored the PR or the design. They follow
   centrally pinned instructions and record their reviews against that head.
-  Once every review that applies approves the current head, merge it. The
-  operator does not sign off first (operator ruling of 2026-12-25;
-  `2AMLogic/loom#16708`) and can veto for 24 hours after the merge. Do not
-  wait for `2am/ratification`: nothing posts it here. If you push again,
-  repeat the reviews that apply on the new head. Keep reviewer files out of
-  this repo.
+  Once all applicable reviews approve the current head, use
+  `.loom/scripts/merge-pr.sh` to merge it with required checks enforced.
+  The operator's 2026-12-03 ruling (`2AMLogic/loom#16708` and
+  `2AMLogic/loom#16711`) removed the pre-merge sign-off requirement.
+  The operator can veto the merge for 24 hours after it lands.
+  Do not wait for `2am/ratification`. That status
+  was removed on 2026-12-25 and nothing posts it here. If you push again,
+  repeat the applicable reviews on the new head. Keep reviewer files out
+  of this repo.
 
 - **Pin `sky130-modexp` RTL rather than Fork-and-Rewrite, and build a real PDN from day one.** Do not author a second modular multiplier: pin the upstream RTL commit and verify equivalence. In `flow/`, establish explicit `VDD`/`VSS` strap layers and tap/endcap geometry for `sg13g2_stdcell` so `klt lvs` with `power_connectivity` and `klt erc` pass without row-rail-only shortcuts.
 
