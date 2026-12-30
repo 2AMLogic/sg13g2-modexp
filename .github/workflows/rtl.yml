@@ -1,0 +1,27 @@
+name: RTL regression
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  simulate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        width: [4, 6, 8, 16]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sha256sum --check rtl/modexp.sha256
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog
+          python -m pip install cocotb==2.0.1
+      - run: make -C verification WIDTH=${{ matrix.width }}
+      - if: matrix.width == 4
+        run: python verification/controls.py

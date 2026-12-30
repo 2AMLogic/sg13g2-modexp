@@ -1,0 +1,10 @@
+{
+  "schema": "klt.lvs.request/1",
+  "engine": "klayout",
+  "portable_paths": true,
+  "layout": {"netlist": "build/modexp.gate.spice", "top": "modexp"},
+  "reference": {
+    "netlist": "build/route/modexp.v", "top": "modexp",
+    "form": "gate-level-verilog", "pdk": "ihp-sg13g2", "library": "sg13g2_stdcell"
+  }
+}

@@ -1,44 +1,66 @@
-# flow
+# WIDTH=16 on SG13G2
 
-Synthesis and place-and-route recipes (Yosys, OpenROAD), driven through klt.
+Run from the repository root with Yosys (including ABC), OpenROAD, git,
+GNU coreutils and Python 3.12. The recorded run used Yosys 0.67+post
+(`b8e7da6f40ae8f552c116bf6c359b07c6533e159`), OpenROAD
+`26Q3-1510-g6cb3f2b704`, and the IHP-Open-PDK v0.3.0 typical 1.20 V,
+25 °C standard-cell library.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install 'klayout==0.30.14' \
+    "$(python -c 'import json; print(json.load(open("layout/toolchain.json"))["klt_install"])')"
+git clone --branch v0.3.0 --depth 1 --filter=blob:none --sparse \
+    https://github.com/IHP-GmbH/IHP-Open-PDK.git ../IHP-Open-PDK
+export PDK_ROOT="$(cd ../IHP-Open-PDK && pwd)"
+git -C "$PDK_ROOT" sparse-checkout set \
+    ihp-sg13g2/libs.ref/sg13g2_stdcell ihp-sg13g2/libs.tech/klayout
+test "$(git -C "$PDK_ROOT" rev-parse HEAD)" = 5cccb161f7492697cfa52eb14dc03beb00bdca9e
+./flow/run.sh
+```
+
+The runner checks the installed klt commit and subcommands against
+`layout/toolchain.json` and the input RTL against its digest. It creates
+`flow/build/` for one run. Move an earlier build aside before replaying.
+The directory holds the requests' JSON responses, Yosys script and mapped
+netlist, OpenROAD logs, routed DEF, GDS, as-built Verilog and extracted SPICE.
+To repeat the evidence checks on these outputs, run `python3 flow/check.py`
+with the same `PDK_ROOT`.
+
+The bring-up assumes a **10 ns clock** on `clk` and 1 ns input and output
+delays. Issue #1 owns signoff clock ratification. The requests select WIDTH 16,
+a square floorplan at 40% utilization, 4 µm core margin, seed 1 and two routing
+threads. Yosys maps against the typical Liberty. The checker looks up every
+reported cell type in that library and links the P&R input digest to the
+mapped netlist.
 
 ## Structural power delivery (T1 item 11)
 
-**Every `klt place-and-route` request in this directory carries a `power`
-block, and every digital claim built on one is gated on three reads, not
-one.** Without `request.power`, `klt place-and-route` still reaches
-`target_stage: "route"` and reports `status: "ok"` having run no `tapcell`,
-no `global_connect`, no `pdngen` and no filler placement — the routed DEF
-has no `SPECIALNETS` section at all, and gate-level LVS still reports
-`match`, because a signal-only compare has nothing to say about power. That
-is the exact shape `sky130-fpga#41` and `sky130-usb2-phy#59` shipped with.
+Every `klt place-and-route` request here carries a `power` block. OpenROAD
+can reach `route` on signals alone, and the sky130-specific `row_rail.emitted`
+flag describes a routing obstruction. Verify power on this block with all three
+checks below.
 
-**`power.row_rail.emitted: true` in a response is not evidence of a PDN
-either.** It is a `sky130_fd_sc_hd`-only routing-obstruction fallback
-(klayout-tools issue #1442): a real, drawn row-rail shape that keeps the
-router from treating a standard cell's own `VPWR`/`VGND` rail as open space
-even when `request.power` was omitted entirely. It draws no strap grid, runs
-no `tapcell`, and inserts no filler — `emitted: true` only means the
-fallback fired, never that a PDN exists.
+1. The SG13G2 PDN preset draws Metal1 followpin rails and straps on TopMetal1
+   and TopMetal2 for VDD and VSS. Require `power.pdn`, `power.global_connect`
+   and `power.tapless` to be true. This library integrates well ties in the
+   cell layout and has no separate tap or endcap masters. Require both master
+   fields to be present and null. For each supply, read its routed DEF
+   `SPECIALNETS` entry and count positive-width rail and strap segments on
+   each of the three layers.
+2. Extract the merged GDS with the SG13G2 deck, abstracting `sg13g2_*` cells
+   and using DEF net names. Compare it to the as-built Verilog netlist, which
+   includes physical implementation changes such as clock buffers.
+   Require both LVS `status` and `power_connectivity.status` to be `match`.
+3. ERC declares VDD and VSS as supplies and follows conductors and vias from
+   the row rails through both strap layers. Require one island per supply,
+   coverage of the substrate-to-VSS and n-well-to-VDD ties, and zero findings.
+   The spec uses the SG13G2 common native substrate assumption. With
+   `--findings-only`, klt can exit 4 on clean connectivity because antenna
+   ratios were ungraded. The runner checks the connectivity report itself.
 
-The three gates, and where each is read:
-
-1. **`power.pdn: true`** in the P&R response, with a named tapcell master.
-2. **`power_connectivity.status: "match"`** in a `klt lvs` response — which
-   requires `reference.form: "gate-level-verilog"`, the only reference form
-   for which `klt lvs` runs the power/ground half of the compare at all.
-   Gate on **both** `status` and `power_connectivity.status`; the exit code
-   reflects the signal verdict only.
-3. **A `klt erc` supply read** declaring `power_net`/`ground_net` as
-   `"kind": "supply"` over every strap layer, reporting one electrical
-   island per supply and zero `missing_tie`.
-
-No `request-par.json` is scaffolded here, so gate 1 above stays out of
-reach until one is: the generator that scaffolded this repo has no PDN strap
-geometry for this PDK — no verified tap and endcap masters or strap layers to
-put in a `power` block. That is a gap in the generator's coverage, not a
-statement about this PDK's standard-cell library, which the generator has not
-characterized. To enable gate 1, establish which tap and
-endcap masters and strap layers this PDK's flow uses, and write the
-`power` block from what you establish — or add that geometry to the
-generator's `pnr_power_*` tables and regenerate.
+The PDN preset and ERC stack and tie definitions follow the
+[SG13G2 USB PHY example](https://github.com/2AMLogic/sg13g2-usb2-phy/tree/fde9dc937294fc69db3329fcb668b1c800402d4b/flow/par).
+See the [recorded run](../verification/runs/2026-12-30/README.md) for the
+results and routed files.

@@ -1,0 +1,22 @@
+{
+  "schema": "klt.place_and_route.request/1",
+  "engine": "openroad",
+  "netlist": "build/synth/modexp_synth.v",
+  "hdl_toplevel": "modexp",
+  "pdk": {"cell_library": "sg13g2_stdcell", "corner": "typ_1p20V_25C"},
+  "floorplan": {
+    "method": "utilization", "utilization_pct": 40, "aspect_ratio": 1.0,
+    "core_margin_um": 4.0, "site": "CoreSite"
+  },
+  "io": {"layer_h": "Metal3", "layer_v": "Metal2"},
+  "power": {"preset": "sg13g2", "power_net": "VDD", "ground_net": "VSS"},
+  "constraints": {
+    "clock_port": "clk", "clock_period_ns": 10.0,
+    "input_delay_ns": 1.0, "output_delay_ns": 1.0
+  },
+  "seed": 1,
+  "threads": 2,
+  "target_stage": "route",
+  "portable_paths": true,
+  "outputs": {"dir": "build/route"}
+}
