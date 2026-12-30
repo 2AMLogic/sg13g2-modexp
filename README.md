@@ -68,10 +68,11 @@ using IHP SG13G2, not just this repo.
 Issue #1 takes this target spec through review. A separate EE reviewer and a
 separate market reviewer, neither the author of the PR or of the design, read
 centrally pinned instructions and record their reviews against the PR's current
-head; once every review that applies approves that head, the PR merges without
-prior operator sign-off (the operator holds a 24-hour post-merge veto, and
-nothing posts `2am/ratification` here). The review instructions are not stored
-in this repo, and a new push to the PR starts the reviews over.
+head. Once both keys pass the [ratification gate](.loom/docs/ratification-lane.md#the-gate),
+the PR can proceed through the protected merge without prior operator sign-off.
+The operator can veto the merge for 24 hours afterward. The `2am/ratification`
+status was retired. The review instructions are not stored in this repo, and a
+new push to the PR starts the reviews over.
 
 ## Repo layout
 
