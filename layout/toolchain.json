@@ -51,7 +51,12 @@
   ],
   "klt_install": "git+https://github.com/2AMLogic/klayout-tools@377a371962bfb448fdf6ff67c444ed79983102dc",
   "klt_required_commands": [
-    "drc"
+    "drc",
+    "synthesize",
+    "place-and-route",
+    "extract",
+    "lvs",
+    "erc"
   ],
   "klt_last_verified_commit": "377a371962bfb448fdf6ff67c444ed79983102dc",
   "klayout_package_min": "klayout>=0.30"
