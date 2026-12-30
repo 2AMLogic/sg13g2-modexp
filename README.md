@@ -52,18 +52,22 @@ result. Where the agents hit friction with the open-source tooling — most ofte
 filed as a public issue against the tool itself, so the fix benefits everyone
 using IHP SG13G2, not just this repo.
 
-## Target specification (DRAFT — engineering to ratify, see issue #1)
+## Target specification
+
+The [target specification](spec/target-spec.md) defines the checks for each row.
+The clock tiers are proposed targets pending the reviews and ratification in
+[DR-0001](spec/decision-records/DR-0001-target-spec.md).
 
 | Parameter | Target | Stretch |
 |---|---|---|
 | Operation | `base^exp mod m`, iterative square-and-multiply over a shared bit-serial modular multiplier | — |
-| Operand width (`WIDTH`) | 16-bit default implementation; 4, 6, and 8-bit configurations verified in cocotb | 32-bit or 64-bit |
-| Functional correctness | Bit-exact against Python `pow(base, exp, mod)` for `base < mod` and `mod > 1` across randomized regressions and gate-level netlist | Formal equivalence (`klt equiv` / `formal-lec`) against pinned RTL |
-| Interface | Identical ports, ready/valid handshake, and synchronous reset contract as pinned `sky130-modexp` RTL | — |
+| Operand width (`WIDTH`) | Implement 16 bits by default. Verify RTL at 4, 6, 8 and 16 bits. | 32-bit or 64-bit |
+| Functional correctness | Match Python `pow(base, exp, mod)` bit for bit for width-fitting inputs with `base < mod` and `mod > 1`. Use directed and randomized vectors at each RTL width and on the 16-bit gate-level netlist. | Formal equivalence (`klt equiv` / `formal-lec`) against pinned RTL |
+| Interface | Pulse `start` for one cycle with valid operands while idle. Sample `result` on the one-cycle `done` pulse. Active-low asynchronous reset (`rst_n`). | — |
 | Standard-cell library & supply | `sg13g2_stdcell`, 1.2 V ± 10 % (`1.08–1.32 V`), −40 °C to 125 °C | — |
-| Signoff clock (`f_clk`) | OPEN. Draft target 100 MHz post-route STA across slow/typical/fast SG13G2 Liberty corners (vs 25 MHz on GF180 3.3 V) | 200 MHz |
-| Physical signoff | DRC clean, gate-level LVS match including power connectivity, single connected island per supply (`klt erc`) | — |
-| Core area | OPEN until first DRC-clean routed layout on `sg13g2_stdcell` is measured | — |
+| Signoff clock (`f_clk`) | 100 MHz target. Evaluate the 50 MHz fallback on a documented setup miss. Setup and hold must pass post-route at all three corners for the reported tier. | 200 MHz |
+| Physical signoff | DRC clean, gate-level LVS match for signals and power, one connected island per supply and zero missing ties in ERC. | — |
+| Core area | Measure the first DRC-clean, LVS-matched 16-bit routed core in µm² and use that baseline to propose an upper bound. | — |
 
 Issue #1 takes this target spec through review. A separate EE reviewer and a
 separate market reviewer, neither the author of the PR or of the design, read centrally pinned
