@@ -20,14 +20,31 @@ designed and verified by AI agents — a **digital** block.
   Open the record's PR with `Status: proposed`. When ready, set
   `Status: RATIFIED` or mark only the ratified rows for a partial ratification.
   Push the status change in the ratifying PR before requesting any review.
-  A change to a spec row or bound needs an EE review and a market review; a
-  process record (no spec row or bound) needs only the EE review, and a record
-  whose classification is unclear gets both. The reviewers must be distinct,
-  and neither may have authored the PR or the design. They follow
-  centrally pinned instructions and record their reviews against that head.
-  Once the operator ratifies and `2am/ratification` turns green, merge that
-  head. If you push again, repeat the reviews that apply on the new head
-  before the operator ratifies it. Keep reviewer files out of this repo.
+  A change to a spec row or bound needs an EE review and a market review. For
+  a process-only record with no such changes, the project requires EE review. If
+  the classification is unclear, request both reviews. The reviewers must be
+  distinct, and neither may have authored the PR or the design. They follow
+  centrally pinned instructions and record their reviews against the current
+  head. Keep reviewer files out of this repo.
+
+  [Loom's ratification hold](.loom/docs/ratification-hold.md) can apply to a
+  spec or decision record that declares ratification on merge, including a
+  process-only record. When the hold applies, use
+  `loom-daemon ratification-lane status <PR>` to confirm `GATE: PASS` at the
+  current head before proceeding by the two-key path. This requires EE
+  `approve` and a passing market verdict. The market reviewer can record
+  `not-applicable` when the [gate permits it](.loom/docs/ratification-lane.md#a-market-not-applicable-17857).
+  After a push, renew the applicable reviews and any required keys on the
+  new head.
+
+  Once the reviews and any applicable ratification gate pass, use
+  `.loom/scripts/merge-pr.sh` for the protected merge with required checks
+  enforced.
+  The operator's 2026-12-03 ruling (`2AMLogic/loom#16708` and
+  `2AMLogic/loom#16711`) removed the pre-merge sign-off requirement.
+  The operator can veto the merge for 24 hours after it lands.
+  Do not wait for `2am/ratification`. That status was removed on 2026-12-25
+  and nothing posts it here.
 
 - **Pin `sky130-modexp` RTL rather than Fork-and-Rewrite, and build a real PDN from day one.** Do not author a second modular multiplier: pin the upstream RTL commit and verify equivalence. In `flow/`, establish explicit `VDD`/`VSS` strap layers and tap/endcap geometry for `sg13g2_stdcell` so `klt lvs` with `power_connectivity` and `klt erc` pass without row-rail-only shortcuts.
 
